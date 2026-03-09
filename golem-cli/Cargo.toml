@@ -13,6 +13,7 @@ build = "build.rs"
 [features]
 default = []
 server-commands = []
+mcp = ["dep:rmcp", "dep:axum", "dep:tokio-util"]
 
 [lib]
 harness = false
@@ -123,6 +124,11 @@ wit-bindgen-rust = { workspace = true }
 wit-component = { workspace = true }
 wit-encoder = { workspace = true }
 wit-parser = { workspace = true }
+
+# MCP server dependencies (optional, enabled by "mcp" feature)
+rmcp = { version = "1.1", features = ["server", "client", "macros", "transport-io", "transport-streamable-http-server", "transport-async-rw"], optional = true }
+axum = { workspace = true, optional = true }
+tokio-util = { version = "0.7", optional = true }
 
 [dev-dependencies]
 

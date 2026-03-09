@@ -65,6 +65,25 @@ mod hooks {
 }
 
 fn main() -> ExitCode {
+    // Check for MCP serve mode before clap parsing
+    #[cfg(feature = "mcp")]
+    {
+        let args: Vec<String> = std::env::args().collect();
+        if args.iter().any(|a| a == "--serve") {
+            let port = args
+                .iter()
+                .position(|a| a == "--serve-port")
+                .and_then(|i| args.get(i + 1))
+                .and_then(|p| p.parse::<u16>().ok());
+
+            return tokio::runtime::Builder::new_multi_thread()
+                .enable_all()
+                .build()
+                .expect("Failed to build tokio runtime for MCP server")
+                .block_on(golem_cli::mcp::run_mcp_server(port));
+        }
+    }
+
     tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
